@@ -1,3 +1,4 @@
+
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
@@ -11,6 +12,11 @@ export const metadata: Metadata = {
   applicationName: 'Kintali Swaramkal Portfolio',
   authors: [{ name: 'Kintali Swaramkal' }],
   creator: 'Kintali Swaramkal',
+
+  verification: {
+    google: '_9xbEeJM_Q1uBdoT1_Os1pwBY_4RsYX_KSqeZkmsbwY',
+  },
+
   keywords: [
     'Kintali Swaramkal',
     'BCA undergraduate',
