@@ -1,11 +1,11 @@
 'use client'
 
 import { useState, type CSSProperties, type FormEvent } from 'react'
-import { ArrowUpRight, Check, Copy, Mail, MapPin } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Mail, MapPin, Phone } from 'lucide-react'
 import { GithubIcon, InstagramIcon, LinkedinIcon } from '@/components/portfolio/brand-icons'
 import { profile } from '@/lib/portfolio-data'
 
-// Contact: direct links (email, GitHub, LinkedIn, Instagram, location) plus the
+// Contact: direct links (email, call, GitHub, LinkedIn, Instagram, location) plus the
 // Formspree-backed message form and a glass-framed portrait plate.
 type FormStatus = 'idle' | 'sending' | 'success' | 'error'
 
@@ -107,6 +107,16 @@ export function ContactSection() {
                   <InstagramIcon size={18} />
                   <span>{profile.instagramHandle}</span>
                   <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
+                  className="contact-call"
+                  href={profile.phoneHref}
+                  aria-label={`Call ${profile.name}`}
+                >
+                  <Phone size={17} aria-hidden="true" />
+                  <span>Call</span>
                 </a>
               </li>
               <li className="contact-loc">
