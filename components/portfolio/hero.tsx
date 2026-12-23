@@ -1,107 +1,177 @@
-import { ShaderCanvas } from '@/components/ui/shader-canvas'
-import { ArrowDown, ArrowRight, Mail, Phone } from 'lucide-react'
+'use client'
 
-const marqueeItems = [
-  'SOFTWARE DEVELOPMENT',
-  'WEB DEVELOPMENT',
-  'NETWORKING',
-  'DATABASES',
-  'ARTIFICIAL INTELLIGENCE',
-  'APPLICATION DEVELOPMENT',
-  'EMERGING TECHNOLOGIES',
-]
+import { useEffect, useState, type CSSProperties } from 'react'
+import { ArrowDown, ArrowUpRight, Mail, MapPin } from 'lucide-react'
+import { useBootStage } from '@/components/portfolio/boot'
+import { heroTagline, profile, tickerItems } from '@/lib/portfolio-data'
 
-function MarqueeItems() {
-  return (
-    <span className="marquee-copy">
-      {marqueeItems.map((item) => (
-        <span className="marquee-item" key={item}>
-          <span aria-hidden="true" className="marquee-dot" />
-          {item}
-        </span>
-      ))}
-    </span>
-  )
+const LAST_NAME = profile.lastName
+const TYPE_START_MS = 320
+const TYPE_STEP_MS = 82
+
+// Types the surname once the boot shutter starts lifting. Until then (and for
+// repeat visits, reduced motion or no JavaScript) the full static name shows.
+function useTypedLastName(animate: boolean) {
+  const [text, setText] = useState<string>(LAST_NAME)
+  const [done, setDone] = useState(true)
+
+  useEffect(() => {
+    if (!animate) return
+
+    setText('')
+    setDone(false)
+    let index = 0
+
+    let timer = window.setTimeout(function step() {
+      index += 1
+      setText(LAST_NAME.slice(0, index))
+      if (index >= LAST_NAME.length) {
+        setDone(true)
+        return
+      }
+      timer = window.setTimeout(step, TYPE_STEP_MS)
+    }, TYPE_START_MS)
+
+    return () => window.clearTimeout(timer)
+  }, [animate])
+
+  return { text, done }
 }
 
+const delay = (i: number) => ({ ['--i' as string]: i }) as CSSProperties
+
+// Hero: monumental name (surname types in as the intro lifts), tagline,
+// glass terminal + location/status card, scroll cue and the interests ticker.
 export function HeroSection() {
+  const { ready, animateHero } = useBootStage()
+  const entering = ready && animateHero
+  const typed = useTypedLastName(entering)
+
   return (
-    <section aria-labelledby="hero-title" className="hero-section" id="top">
-<ShaderCanvas
-  label="Animated portfolio background"
-  resolution={0.7}
-  stillTime={4}
-  className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-/>
-      <div className="hero-container">
-        <div className="hero-topline">
-          <p className="hero-kicker">
-            <span aria-hidden="true" className="hero-status-dot" />
-            BCA UNDERGRADUATE <span aria-hidden="true">·</span> VISAKHAPATNAM, INDIA
-          </p>
-          <p className="hero-edition">PORTFOLIO <span>—</span> 2026</p>
-        </div>
+    <section
+      id="top"
+      className={`hero${entering ? ' is-ready' : ''}`}
+      aria-labelledby="hero-title"
+    >
+      <div className="shell hero-shell">
+        <p className="hero-topline hero-anim" style={delay(0)}>
+          <span className="hero-status">
+            <i aria-hidden="true" />
+            Portfolio · Visakhapatnam, India
+          </span>
+          <span className="hero-edition">Edition — 2026</span>
+        </p>
 
-        <div className="hero-intro-grid">
-          <div className="hero-copy">
-            <h1 className="hero-title" id="hero-title">
-              <span>KINTALI</span>
-              <span className="hero-name-last">
-                SWARAMKAL<span className="hero-period">.</span>
+        <h1 id="hero-title" className="hero-name" aria-label={profile.name}>
+          <span className="hero-anim line-1" style={delay(1)} aria-hidden="true">
+            {profile.firstName}
+          </span>
+          <span className="hero-anim line-2" style={delay(2)} aria-hidden="true">
+            <span className="hero-typed">{typed.text}</span>
+            {typed.done ? <i>.</i> : <span className="hero-name-caret" />}
+          </span>
+        </h1>
+
+        <div className="hero-body">
+          <div className="hero-intro">
+            <p className="hero-tagline hero-anim" style={delay(3)}>
+              <span>{heroTagline[0]}</span>
+              <i aria-hidden="true" />
+              <span>{heroTagline[1]}</span>
+            </p>
+
+            <p className="hero-copy hero-anim" style={delay(4)}>
+              I build small, practical things for the web while learning the fundamentals —
+              programming, databases and computer networks — one project at a time.
+            </p>
+
+            <div className="hero-actions hero-anim" style={delay(5)}>
+              <a className="btn btn-primary btn-lg" href="#work">
+                Explore my work
+                <ArrowDown size={17} aria-hidden="true" />
+              </a>
+              <a className="btn btn-ghost btn-lg" href={`mailto:${profile.email}`}>
+                <Mail size={17} aria-hidden="true" />
+                Email me
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className="hero-aside hero-anim" style={delay(4)}>
+            <div
+              className="terminal"
+              role="img"
+              aria-label="Terminal illustration: whoami returns bca_undergraduate; focus is software, web and networking; Python is learning in progress."
+            >
+              <div className="terminal-bar">
+                <i />
+                <i />
+                <i />
+                <p>swaramkal — zsh</p>
+              </div>
+              <div className="terminal-body">
+                <p>
+                  <span className="t-path">~/portfolio</span> <span className="t-prompt">$</span>{' '}
+                  <span className="t-cmd">whoami</span>
+                </p>
+                <p className="t-out">bca_undergraduate</p>
+                <p>
+                  <span className="t-path">~/portfolio</span> <span className="t-prompt">$</span>{' '}
+                  <span className="t-cmd">cat focus.txt</span>
+                </p>
+                <p className="t-out">software · web · networks</p>
+                <p>
+                  <span className="t-path">~/portfolio</span> <span className="t-prompt">$</span>{' '}
+                  <span className="t-cmd">python --version</span>
+                </p>
+                <p className="t-out t-out-live">
+                  learning in progress
+                  <span className="t-caret" />
+                </p>
+              </div>
+            </div>
+
+            <div className="hero-glass">
+              <span className="hero-glass-item">
+                <MapPin size={15} aria-hidden="true" />
+                Visakhapatnam, Andhra Pradesh
               </span>
-            </h1>
-            <p className="hero-role">
-              BCA UNDERGRADUATE <span aria-hidden="true">/</span> ASPIRING SOFTWARE DEVELOPER
-            </p>
-            <p className="hero-description">
-              Exploring software development, web development, databases, computer networking and emerging technologies through practical projects.
-            </p>
-
-            <div className="hero-actions">
-              <a className="hero-button hero-button-primary" href="#projects">
-                EXPLORE PROJECTS <ArrowRight aria-hidden="true" />
-              </a>
-              <a className="hero-button hero-button-secondary" href="mailto:swaramkalkintali@gmail.com">
-                <Mail aria-hidden="true" /> EMAIL ME
-              </a>
-              <a className="hero-button hero-button-text" href="tel:+919885059321">
-                <Phone aria-hidden="true" /> CALL ME
-              </a>
+              <span className="hero-glass-item hero-glass-status">
+                <i aria-hidden="true" />
+                Open to internships
+              </span>
             </div>
-          </div>
-
-          <div aria-hidden="true" className="hero-visual">
-            <span className="hero-orbit hero-orbit-outer" />
-            <span className="hero-orbit hero-orbit-inner" />
-            <span className="hero-orbit-dot" />
-            <div className="hero-visual-tile">
-              <span className="hero-monogram">KS</span>
-              <span className="hero-visual-caption">STUDENT · BUILDER</span>
-            </div>
-            <span className="hero-visual-tag hero-visual-tag-top">LEARNING IN PROGRESS</span>
-            <span className="hero-visual-tag hero-visual-tag-bottom">PROGRAMMING · WEB · NETWORKS</span>
           </div>
         </div>
 
-        <div className="hero-footer">
-          <span>CURIOUS BY NATURE. BUILDING BY PRACTICE.</span>
-          <a className="hero-scroll-link" href="#about">
-            SCROLL TO EXPLORE <ArrowDown aria-hidden="true" />
+        <div className="hero-foot hero-anim" style={delay(6)}>
+          <a className="hero-cue" href="#about">
+            Scroll to explore
+            <ArrowDown size={14} aria-hidden="true" />
           </a>
+          <ul className="hero-meta">
+            <li>BCA · 2025 – Present</li>
+            <li>English · Telugu</li>
+            <li>Learning Python</li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker-track">
+          {[0, 1].map((group) => (
+            <div className="ticker-group" key={group}>
+              {tickerItems.map((item) => (
+                <span className="ticker-item" key={item}>
+                  {item}
+                  <i />
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </section>
-  )
-}
-
-export function SkillsMarquee() {
-  return (
-    <div className="skills-marquee">
-      <p className="sr-only">Software development, web development, networking, databases, artificial intelligence, application development, and emerging technologies.</p>
-      <div aria-hidden="true" className="marquee-track">
-        <MarqueeItems />
-        <MarqueeItems />
-      </div>
-    </div>
   )
 }
