@@ -66,7 +66,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   colorScheme: 'dark',
-  themeColor: '#050505',
+  themeColor: '#070c11',
 }
 
 const personSchema = {

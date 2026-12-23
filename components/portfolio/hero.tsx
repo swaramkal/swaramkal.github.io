@@ -27,7 +27,7 @@ function useTypedLastName() {
         return
       }
       timer = window.setTimeout(step, 82)
-    }, 1650)
+    }, 2050)
 
     return () => window.clearTimeout(timer)
   }, [])

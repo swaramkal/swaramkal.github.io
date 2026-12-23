@@ -1,9 +1,17 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 
-// Full-screen boot sequence: glowing KS initials, a progress line and a ~2s hold
-// before fading into the site. Purely decorative, so it stays hidden from AT.
+const STAGES = [
+  { at: 0, label: 'Initialising signal' },
+  { at: 28, label: 'Compiling projects' },
+  { at: 55, label: 'Mapping the network' },
+  { at: 80, label: 'Charging the interface' },
+  { at: 100, label: 'Ready' },
+] as const
+
+// Title-card boot sequence: the surname fills with light as progress runs,
+// then the whole screen lifts away like a shutter to reveal the site.
 export function BootLoader() {
   const [progress, setProgress] = useState(0)
   const [done, setDone] = useState(false)
@@ -12,12 +20,13 @@ export function BootLoader() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setDone(true)
+      setRemoved(true)
       return
     }
 
     let frame = 0
     const start = performance.now()
-    const duration = 1900
+    const duration = 2000
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration)
@@ -35,33 +44,57 @@ export function BootLoader() {
 
   useEffect(() => {
     if (!done) return
-    const timeout = window.setTimeout(() => setRemoved(true), 900)
+    const timeout = window.setTimeout(() => setRemoved(true), 1000)
     return () => window.clearTimeout(timeout)
   }, [done])
 
   if (removed) return null
 
+  const stage = STAGES.reduce<(typeof STAGES)[number]>(
+    (current, item) => (progress >= item.at ? item : current),
+    STAGES[0],
+  )
+
+  const vars = { '--p': progress / 100, '--pw': `${progress}%` } as CSSProperties
+
   return (
-    <div className={`boot${done ? ' is-done' : ''}`} aria-hidden="true">
-      <div className="boot-glow" />
-      <div className="boot-lines">
-        <span />
-        <span />
-        <span />
-        <span />
-      </div>
+    <div className={`boot${done ? ' is-done' : ''}`} aria-hidden="true" style={vars}>
+      <div className="boot-backdrop" />
 
       <div className="boot-inner">
-        <p className="boot-mark">
-          KS<span>.</span>
-        </p>
-        <div className="boot-bar">
-          <span style={{ transform: `scaleX(${progress / 100})` }} />
+        <div className="boot-top">
+          <span className="boot-brand">
+            Kintali<span>.</span>
+          </span>
+          <span>Portfolio — 2026</span>
         </div>
-        <p className="boot-meta">
-          <span>Loading Swaramkal&apos;s world…</span>
-          <span className="boot-count">{String(progress).padStart(3, '0')}</span>
-        </p>
+
+        <div className="boot-stage">
+          <p className="boot-kicker">
+            <i aria-hidden="true" />
+            Entering the workspace
+          </p>
+
+          <div className="boot-word">
+            <span className="boot-word-outline">Swaramkal</span>
+            <span className="boot-word-fill">Swaramkal</span>
+          </div>
+
+          <div className="boot-meter">
+            <span className="boot-meter-fill" />
+          </div>
+
+          <div className="boot-meta">
+            <span className="boot-stage-label">{stage.label}</span>
+            <span className="boot-count">{String(progress).padStart(3, '0')}</span>
+          </div>
+        </div>
+
+        <div className="boot-foot">
+          <span>Visakhapatnam, IN</span>
+          <span className="boot-foot-mid">BCA · 2025 — Present</span>
+          <span>Loading</span>
+        </div>
       </div>
     </div>
   )

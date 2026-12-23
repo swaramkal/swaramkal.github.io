@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from 'react'
 
-// Fixed background layers: pixel grid, drifting particle network on canvas,
-// a cursor-following cyan glow, film grain and a vignette. All decorative.
+// Fixed background layers: drifting aurora pools, light shafts, a dotted grid,
+// a particle network on canvas, a cursor-following cyan glow, film grain and a
+// vignette. All decorative.
 type Particle = {
   x: number
   y: number
@@ -165,6 +166,9 @@ export function AmbientLayer() {
 
   return (
     <div className="ambient" aria-hidden="true">
+      <div className="amb-aurora amb-aurora-a" />
+      <div className="amb-aurora amb-aurora-b" />
+      <div className="amb-beams" />
       <div className="amb-grid" />
       <canvas ref={canvasRef} className="amb-canvas" />
       <div ref={glowRef} className="amb-glow" />
