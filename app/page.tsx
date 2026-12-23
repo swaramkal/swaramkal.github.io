@@ -1,30 +1,33 @@
-import PortfolioNav from '@/components/portfolio-nav'
 import { AboutSection } from '@/components/portfolio/about'
-import { ContactSection, PortfolioFooter } from '@/components/portfolio/contact'
-import { EducationSection } from '@/components/portfolio/education'
-import { HeroSection, SkillsMarquee } from '@/components/portfolio/hero'
-import { MindsetSection } from '@/components/portfolio/mindset'
-import { ProjectsSection } from '@/components/portfolio/projects'
-import PortfolioRevealRoot from '@/components/portfolio/reveal-root'
-import { SkillsSection } from '@/components/portfolio/skills'
+import { AmbientLayer } from '@/components/portfolio/ambient'
+import { ContactSection } from '@/components/portfolio/contact'
+import { SiteFooter } from '@/components/portfolio/footer'
+import { HeroSection } from '@/components/portfolio/hero'
+import { JourneySection } from '@/components/portfolio/journey'
+import { BootLoader } from '@/components/portfolio/loader'
+import SiteNav from '@/components/portfolio/nav'
+import RevealRoot from '@/components/portfolio/reveal-root'
+import { ToolkitSection } from '@/components/portfolio/toolkit'
+import { WorkSection } from '@/components/portfolio/work'
 
 export default function Page() {
   return (
-    <PortfolioRevealRoot>
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <PortfolioNav />
+    <RevealRoot>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+      <BootLoader />
+      <AmbientLayer />
+      <SiteNav />
       <main id="main-content">
         <HeroSection />
-        <SkillsMarquee />
         <AboutSection />
-        <ProjectsSection />
-        <SkillsSection />
-        <EducationSection />
-        <MindsetSection />
+        <WorkSection />
+        <ToolkitSection />
+        <JourneySection />
         <ContactSection />
       </main>
-      <PortfolioFooter />
-    </PortfolioRevealRoot>
+      <SiteFooter />
+    </RevealRoot>
   )
 }
-

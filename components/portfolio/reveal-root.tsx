@@ -1,38 +1,33 @@
 'use client'
 
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect } from 'react'
 
-export function PortfolioRevealRoot({ children }: Readonly<{ children: ReactNode }>) {
-  const rootRef = useRef<HTMLDivElement>(null)
-
+// Adds `.is-in` to every [data-reveal] element the first time it scrolls into
+// view; CSS handles the transition and per-element stagger via `--d`.
+export default function RevealRoot({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    const root = rootRef.current
-    if (!root) return
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
 
-    const elements = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'))
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-      root.classList.add('reveal-active')
-      elements.forEach((element) => element.setAttribute('data-visible', 'true'))
+    if (!('IntersectionObserver' in window)) {
+      items.forEach((el) => el.classList.add('is-in'))
       return
     }
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return
-        entry.target.setAttribute('data-visible', 'true')
-        observer.unobserve(entry.target)
-      })
-    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' })
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in')
+            observer.unobserve(entry.target)
+          }
+        }
+      },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
+    )
 
-    root.classList.add('reveal-active')
-    elements.forEach((element) => observer.observe(element))
-
+    items.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [])
 
-  return <div className="reveal-root" ref={rootRef}>{children}</div>
+  return <>{children}</>
 }
-
-export default PortfolioRevealRoot
