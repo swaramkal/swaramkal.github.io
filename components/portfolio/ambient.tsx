@@ -35,6 +35,7 @@ export function AmbientLayer() {
         frame = requestAnimationFrame(() => {
           frame = 0
           glow.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`
+          glow.style.opacity = '1'
         })
       }
     }
@@ -60,8 +61,7 @@ export function AmbientLayer() {
     let frame = 0
     let running = false
 
-    const seed = () => {
-      const count = width < 700 ? 24 : 44
+    const seed = (count: number) => {
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -72,13 +72,29 @@ export function AmbientLayer() {
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const prevWidth = width
+      const prevHeight = height
       width = canvas.clientWidth
       height = canvas.clientHeight
+      if (width === 0 || height === 0) return
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      seed()
+
+      // Keep existing particles (scaled to the new box) so mobile address-bar
+      // resizes don't make the constellation jump to new positions.
+      const desired = width < 700 ? 24 : 44
+      if (particles.length === 0 || particles.length !== desired || prevWidth === 0 || prevHeight === 0) {
+        seed(desired)
+      } else if (width !== prevWidth || height !== prevHeight) {
+        const scaleX = width / prevWidth
+        const scaleY = height / prevHeight
+        for (const p of particles) {
+          p.x *= scaleX
+          p.y *= scaleY
+        }
+      }
     }
 
     const draw = () => {

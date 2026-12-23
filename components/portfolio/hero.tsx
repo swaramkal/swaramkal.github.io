@@ -2,18 +2,21 @@
 
 import { useEffect, useState, type CSSProperties } from 'react'
 import { ArrowDown, ArrowUpRight, Mail, MapPin } from 'lucide-react'
+import { useBootStage } from '@/components/portfolio/boot'
 import { heroTagline, profile, tickerItems } from '@/lib/portfolio-data'
 
 const LAST_NAME = profile.lastName
+const TYPE_START_MS = 320
+const TYPE_STEP_MS = 82
 
-// Types the surname after the boot screen lifts. The first client render keeps
-// the full name so the statically exported HTML still contains it for SEO.
-function useTypedLastName() {
+// Types the surname once the boot shutter starts lifting. Until then (and for
+// repeat visits, reduced motion or no JavaScript) the full static name shows.
+function useTypedLastName(animate: boolean) {
   const [text, setText] = useState<string>(LAST_NAME)
   const [done, setDone] = useState(true)
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!animate) return
 
     setText('')
     setDone(false)
@@ -26,24 +29,30 @@ function useTypedLastName() {
         setDone(true)
         return
       }
-      timer = window.setTimeout(step, 82)
-    }, 2050)
+      timer = window.setTimeout(step, TYPE_STEP_MS)
+    }, TYPE_START_MS)
 
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [animate])
 
   return { text, done }
 }
 
 const delay = (i: number) => ({ ['--i' as string]: i }) as CSSProperties
 
-// Hero: monumental name (surname types in after the boot screen), tagline,
+// Hero: monumental name (surname types in as the intro lifts), tagline,
 // glass terminal + location/status card, scroll cue and the interests ticker.
 export function HeroSection() {
-  const typed = useTypedLastName()
+  const { ready, animateHero } = useBootStage()
+  const entering = ready && animateHero
+  const typed = useTypedLastName(entering)
 
   return (
-    <section id="top" className="hero" aria-labelledby="hero-title">
+    <section
+      id="top"
+      className={`hero${entering ? ' is-ready' : ''}`}
+      aria-labelledby="hero-title"
+    >
       <div className="shell hero-shell">
         <p className="hero-topline hero-anim" style={delay(0)}>
           <span className="hero-status">

@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
+import { useBootProgress } from '@/components/portfolio/boot'
 
 const STAGES = [
   { at: 0, label: 'Initialising signal' },
@@ -13,40 +14,7 @@ const STAGES = [
 // Title-card boot sequence: the surname fills with light as progress runs,
 // then the whole screen lifts away like a shutter to reveal the site.
 export function BootLoader() {
-  const [progress, setProgress] = useState(0)
-  const [done, setDone] = useState(false)
-  const [removed, setRemoved] = useState(false)
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setDone(true)
-      setRemoved(true)
-      return
-    }
-
-    let frame = 0
-    const start = performance.now()
-    const duration = 2000
-
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration)
-      setProgress(Math.round(100 * (1 - Math.pow(1 - t, 3))))
-      if (t < 1) {
-        frame = requestAnimationFrame(tick)
-      } else {
-        setDone(true)
-      }
-    }
-
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [])
-
-  useEffect(() => {
-    if (!done) return
-    const timeout = window.setTimeout(() => setRemoved(true), 1000)
-    return () => window.clearTimeout(timeout)
-  }, [done])
+  const { progress, phase, removed } = useBootProgress()
 
   if (removed) return null
 
@@ -58,7 +26,7 @@ export function BootLoader() {
   const vars = { '--p': progress / 100, '--pw': `${progress}%` } as CSSProperties
 
   return (
-    <div className={`boot${done ? ' is-done' : ''}`} aria-hidden="true" style={vars}>
+    <div className={`boot${phase === 'loading' ? '' : ' is-done'}`} aria-hidden="true" style={vars}>
       <div className="boot-backdrop" />
 
       <div className="boot-inner">

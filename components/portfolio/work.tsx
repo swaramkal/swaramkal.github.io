@@ -88,10 +88,10 @@ export function WorkSection() {
 
   useEffect(() => {
     if (!active) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const root = document.documentElement
+    root.classList.add('no-scroll')
     return () => {
-      document.body.style.overflow = previous
+      root.classList.remove('no-scroll')
     }
   }, [active])
 

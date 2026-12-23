@@ -5,13 +5,18 @@ import { ArrowUpRight } from 'lucide-react'
 import { GithubIcon, LinkedinIcon } from '@/components/portfolio/brand-icons'
 import { navItems, profile } from '@/lib/portfolio-data'
 
+const FOCUSABLE = 'a[href], button:not([disabled])'
+
 // Fixed glass navigation: scroll progress bar, active-section highlighting,
-// and a full-screen menu on small screens (Escape closes it and scroll locks).
+// and a full-screen menu on small screens (Escape closes it, Tab stays inside
+// the menu and the page behind it is made inert while it is open).
 export default function SiteNav() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
   const progressRef = useRef<HTMLSpanElement>(null)
+  const headerRef = useRef<HTMLElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let frame = 0
@@ -73,11 +78,44 @@ export default function SiteNav() {
   useEffect(() => {
     if (!open) return
 
+    const previousFocus = document.activeElement as HTMLElement | null
+    const root = document.documentElement
+    root.classList.add('no-scroll')
+
+    const background = Array.from(
+      document.querySelectorAll<HTMLElement>('main, footer, .ambient, .skip-link'),
+    )
+    background.forEach((el) => {
+      el.inert = true
+    })
+
+    const getFocusable = () =>
+      Array.from(headerRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter(
+        (el) => el.getClientRects().length > 0,
+      )
+
+    menuRef.current?.querySelector<HTMLElement>('.nav-menu-list a')?.focus({ preventScroll: true })
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') {
+        setOpen(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      const items = getFocusable()
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', onKeyDown)
 
     const desktop = window.matchMedia('(min-width: 901px)')
@@ -87,20 +125,32 @@ export default function SiteNav() {
     desktop.addEventListener('change', onBreakpoint)
 
     return () => {
-      document.body.style.overflow = previousOverflow
+      root.classList.remove('no-scroll')
       document.removeEventListener('keydown', onKeyDown)
       desktop.removeEventListener('change', onBreakpoint)
+      background.forEach((el) => {
+        el.inert = false
+      })
+      previousFocus?.focus?.({ preventScroll: true })
     }
   }, [open])
 
   return (
-    <header className={`site-nav${scrolled ? ' is-scrolled' : ''}${open ? ' is-open' : ''}`}>
+    <header
+      ref={headerRef}
+      className={`site-nav${scrolled ? ' is-scrolled' : ''}${open ? ' is-open' : ''}`}
+    >
       <span className="nav-progress" aria-hidden="true">
         <span ref={progressRef} />
       </span>
 
       <div className="nav-shell">
-        <a className="nav-brand" href="#top" aria-label={`${profile.name} — back to top`}>
+        <a
+          className="nav-brand"
+          href="#top"
+          aria-label={`${profile.name} — back to top`}
+          onClick={() => setOpen(false)}
+        >
           <span className="nav-logo">
             KS<span>.</span>
           </span>
@@ -143,7 +193,14 @@ export default function SiteNav() {
       </div>
 
       {open ? (
-        <div className="nav-menu" id="mobile-menu">
+        <div
+          ref={menuRef}
+          className="nav-menu"
+          id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site menu"
+        >
           <nav aria-label="Mobile">
             <ul className="nav-menu-list">
               {navItems.map((item, index) => (

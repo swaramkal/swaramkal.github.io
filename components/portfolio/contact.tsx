@@ -85,6 +85,9 @@ export function ContactSection() {
                 {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
                 {copied ? 'Copied' : 'Copy email'}
               </button>
+              <span className="sr-only" role="status" aria-live="polite">
+                {copied ? 'Email address copied to clipboard.' : ''}
+              </span>
             </div>
 
             <ul className="contact-links" data-reveal style={{ '--d': '180ms' } as CSSProperties}>
