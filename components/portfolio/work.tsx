@@ -181,6 +181,7 @@ export function WorkSection() {
                       >
                         <GithubIcon size={15} />
                         View on GitHub
+                        <span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     ) : null}
                   </div>
@@ -199,6 +200,7 @@ export function WorkSection() {
           <a href={profile.github} target="_blank" rel="noopener noreferrer">
             GitHub
             <ArrowUpRight size={14} aria-hidden="true" />
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </p>
       </div>

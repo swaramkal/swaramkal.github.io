@@ -51,14 +51,30 @@ export const metadata: Metadata = {
     siteName: profile.name,
     title: portfolioTitle,
     description: portfolioDescription,
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: `${profile.name} — BCA undergraduate and aspiring software developer, Visakhapatnam`,
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: portfolioTitle,
     description: portfolioDescription,
+    images: [
+      {
+        url: '/og-image.png',
+        alt: `${profile.name} — BCA undergraduate and aspiring software developer, Visakhapatnam`,
+      },
+    ],
   },
   icons: {
-    icon: '/icon.svg',
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 }
 
@@ -100,7 +116,7 @@ const personSchema = {
 // Runs before first paint so the intro can lock scrolling immediately, or step
 // aside for repeat visits, deep links and reduced-motion visitors. If React is
 // slow to arrive, the fallback releases the page instead of trapping it.
-const bootScript = `(function(){var d=document.documentElement;window.__ksScrollStop=null;window.__ksBlockScroll=function(){if(window.__ksScrollStop)return;var stop=function(e){e.preventDefault()},keys={' ':1,PageDown:1,PageUp:1,ArrowDown:1,ArrowUp:1,Home:1,End:1},onKey=function(e){if(keys[e.key]&&!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault()},onScroll=function(){if(window.scrollY!==0)window.scrollTo(0,0)};window.__ksScrollStop={stop:stop,onKey:onKey,onScroll:onScroll};window.addEventListener('wheel',stop,{passive:false});window.addEventListener('touchmove',stop,{passive:false});window.addEventListener('keydown',onKey);window.addEventListener('scroll',onScroll,{passive:true})};window.__ksUnlockScroll=function(){var s=window.__ksScrollStop;if(!s)return;window.removeEventListener('wheel',s.stop);window.removeEventListener('touchmove',s.stop);window.removeEventListener('keydown',s.onKey);window.removeEventListener('scroll',s.onScroll);window.__ksScrollStop=null};try{d.classList.add('is-initial');var skip=window.matchMedia('(prefers-reduced-motion: reduce)').matches||!!location.hash||sessionStorage.getItem('ks-booted')==='1';if(skip){d.classList.add('boot-skip');return}d.classList.add('is-booting');if('scrollRestoration' in history)history.scrollRestoration='manual';window.__ksBlockScroll();window.__ksBootFallback=setTimeout(function(){d.classList.remove('is-booting');d.classList.remove('is-initial');d.classList.add('boot-skip');window.__ksUnlockScroll()},7000)}catch(e){d.classList.add('boot-skip')}})()`
+const bootScript = `(function(){var d=document.documentElement;window.__ksScrollStop=null;window.__ksBlockScroll=function(){if(window.__ksScrollStop)return;var stop=function(e){e.preventDefault()},keys={' ':1,PageDown:1,PageUp:1,ArrowDown:1,ArrowUp:1,Home:1,End:1},onKey=function(e){if(keys[e.key]&&!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault()},onScroll=function(){if(window.scrollY!==0)window.scrollTo(0,0)};window.__ksScrollStop={stop:stop,onKey:onKey,onScroll:onScroll};window.addEventListener('wheel',stop,{passive:false});window.addEventListener('touchmove',stop,{passive:false});window.addEventListener('keydown',onKey);window.addEventListener('scroll',onScroll,{passive:true})};window.__ksUnlockScroll=function(){var s=window.__ksScrollStop;if(!s)return;window.removeEventListener('wheel',s.stop);window.removeEventListener('touchmove',s.stop);window.removeEventListener('keydown',s.onKey);window.removeEventListener('scroll',s.onScroll);window.__ksScrollStop=null};try{d.classList.add('is-initial');var skip=window.matchMedia('(prefers-reduced-motion: reduce)').matches||!!location.hash||sessionStorage.getItem('ks-booted')==='1'||location.pathname!=='/'&&location.pathname!=='/index.html'||!!(navigator.connection&&navigator.connection.saveData);if(skip){d.classList.add('boot-skip');return}d.classList.add('is-booting');if('scrollRestoration' in history)history.scrollRestoration='manual';window.__ksBlockScroll();window.__ksBootFallback=setTimeout(function(){d.classList.remove('is-booting');d.classList.remove('is-initial');d.classList.add('boot-skip');window.__ksUnlockScroll()},7000)}catch(e){d.classList.add('boot-skip')}})()`
 
 export default function RootLayout({
   children,
@@ -125,7 +141,9 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
         />
-        <Analytics />
+        {/* GitHub Pages has no /_vercel/insights endpoint, so only mount the
+            analytics client where it is actually served. */}
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   )

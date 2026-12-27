@@ -127,6 +127,11 @@ main {
   z-index: 1;
 }
 
+/* The skip link moves focus to <main>; the container itself needs no ring. */
+#main-content:focus {
+  outline: none;
+}
+
 .shell {
   width: min(var(--shell), 100% - (var(--gutter) * 2));
   margin-inline: auto;
@@ -353,7 +358,7 @@ main {
 }
 
 .btn-sm {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0.6rem 1.05rem;
   font-size: 0.82rem;
 }
@@ -774,8 +779,14 @@ main {
 .site-nav.is-scrolled {
   height: 66px;
   background: rgba(7, 12, 17, 0.82);
-  backdrop-filter: blur(16px) saturate(140%);
   border-bottom-color: var(--line);
+}
+
+/* Split from the scrolled state on purpose: a backdrop-filter (or any filter)
+   on the header makes it the containing block for fixed descendants, which
+   collapses the full-screen menu panel to the header's height. */
+.site-nav.is-scrolled:not(.is-open) {
+  backdrop-filter: blur(16px) saturate(140%);
 }
 
 .site-nav.is-open {
@@ -819,6 +830,7 @@ main {
   align-items: center;
   gap: 0.75rem;
   min-height: 44px;
+  min-width: 44px;
 }
 
 .nav-logo {
@@ -886,7 +898,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 1.1rem;
   border-radius: 999px;
   background: var(--fg);
@@ -990,7 +1002,8 @@ main {
 }
 
 .nav-menu-list a:active,
-.nav-menu-list a:hover {
+.nav-menu-list a:hover,
+.nav-menu-list a.is-active {
   color: var(--cyan);
 }
 
@@ -1018,7 +1031,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 40px;
+  min-height: 44px;
   color: var(--muted);
 }
 
@@ -1386,7 +1399,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  min-height: 40px;
+  min-height: 44px;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.18em;
@@ -1898,6 +1911,8 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  /* Vertical padding grows the touch target without moving the baseline. */
+  padding-block: 0.65rem;
   color: var(--cyan);
   font-weight: 500;
   text-decoration: underline;
@@ -2714,7 +2729,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  min-height: 40px;
+  min-height: 44px;
   font-size: 0.9rem;
   color: var(--muted);
   transition: color 0.25s ease;
@@ -3098,7 +3113,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 0.95rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -3141,7 +3156,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 40px;
+  min-height: 44px;
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.16em;
@@ -3152,6 +3167,48 @@ main {
 
 .footer-top:hover {
   color: var(--cyan);
+}
+
+/* ---------- Not found ---------- */
+
+.not-found {
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + 2.5rem) 0 3rem;
+}
+
+.not-found .nav-brand {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 2.75rem;
+}
+
+.not-found .section-title {
+  margin: 1.1rem 0 1.25rem;
+  max-width: 18ch;
+}
+
+.not-found-copy {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 560px) {
+  .not-found-actions .btn {
+    flex: 1 1 auto;
+  }
 }
 
 /* ---------- Responsive ---------- */
@@ -3347,10 +3404,6 @@ main {
     padding: 1.1rem;
   }
 
-  .project-status {
-    display: none;
-  }
-
   .project-actions .btn {
     flex: 1 1 auto;
   }
@@ -3385,6 +3438,78 @@ main {
 
   .footer-head {
     align-items: flex-start;
+  }
+}
+
+/* Phones: keep the same composition while trimming the work that costs the most
+   on mid-range GPUs — full-width backdrop blurs, blurred entrance filters and
+   re-scaling background layers. */
+@media (max-width: 720px) {
+  .site-nav.is-scrolled {
+    background: rgba(7, 12, 17, 0.94);
+  }
+
+  .site-nav.is-scrolled:not(.is-open) {
+    backdrop-filter: none;
+  }
+
+  .amb-beams {
+    animation: none;
+  }
+
+  .amb-aurora-a {
+    animation-name: aurora-a-lite;
+  }
+
+  .amb-aurora-b {
+    animation-name: aurora-b-lite;
+  }
+
+  .hero.is-ready .hero-anim,
+  .hero.is-ready .hero-aside.hero-anim,
+  .hero.is-ready .hero-name .line-1 {
+    animation-name: hero-rise-lite;
+  }
+
+  .boot-top,
+  .boot-foot,
+  .boot-kicker,
+  .boot-word {
+    animation-name: boot-rise-lite;
+  }
+}
+
+@keyframes hero-rise-lite {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes boot-rise-lite {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes aurora-a-lite {
+  to {
+    transform: translate3d(9vw, 12vh, 0);
+  }
+}
+
+@keyframes aurora-b-lite {
+  to {
+    transform: translate3d(-11vw, -9vh, 0);
   }
 }
 

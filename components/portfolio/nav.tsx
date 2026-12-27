@@ -203,14 +203,22 @@ export default function SiteNav() {
         >
           <nav aria-label="Mobile">
             <ul className="nav-menu-list">
-              {navItems.map((item, index) => (
-                <li key={item.id} style={{ ['--i' as string]: index }}>
-                  <a href={`#${item.id}`} onClick={() => setOpen(false)}>
-                    <span className="nav-menu-index">{String(index + 1).padStart(2, '0')}</span>
-                    {item.label}
-                  </a>
-                </li>
-              ))}
+              {navItems.map((item, index) => {
+                const isActive = active === item.id
+                return (
+                  <li key={item.id} style={{ ['--i' as string]: index }}>
+                    <a
+                      href={`#${item.id}`}
+                      className={isActive ? 'is-active' : undefined}
+                      aria-current={isActive ? 'location' : undefined}
+                      onClick={() => setOpen(false)}
+                    >
+                      <span className="nav-menu-index">{String(index + 1).padStart(2, '0')}</span>
+                      {item.label}
+                    </a>
+                  </li>
+                )
+              })}
             </ul>
           </nav>
 
@@ -227,6 +235,7 @@ export default function SiteNav() {
               >
                 <GithubIcon size={18} />
                 GitHub
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
               <a
                 href={profile.linkedin}
@@ -236,6 +245,7 @@ export default function SiteNav() {
               >
                 <LinkedinIcon size={18} />
                 LinkedIn
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </div>
           </div>

@@ -95,6 +95,7 @@ export function ContactSection() {
                 <a href={profile.github} target="_blank" rel="noopener noreferrer">
                   <GithubIcon size={18} />
                   <span>GitHub</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               </li>
@@ -102,6 +103,7 @@ export function ContactSection() {
                 <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
                   <LinkedinIcon size={18} />
                   <span>LinkedIn</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               </li>
@@ -109,6 +111,7 @@ export function ContactSection() {
                 <a href={profile.instagram} target="_blank" rel="noopener noreferrer">
                   <InstagramIcon size={18} />
                   <span>{profile.instagramHandle}</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               </li>
