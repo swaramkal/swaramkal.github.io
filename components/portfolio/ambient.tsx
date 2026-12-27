@@ -55,6 +55,9 @@ export function AmbientLayer() {
     if (!canvas || !ctx) return
 
     const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    // Data-saver visitors get the static background instead of an animated canvas.
+    if (connection?.saveData) return
     let width = 0
     let height = 0
     let particles: Particle[] = []
@@ -72,7 +75,7 @@ export function AmbientLayer() {
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const dpr = Math.min(window.devicePixelRatio || 1, width < 700 ? 1.25 : 1.5)
       const prevWidth = width
       const prevHeight = height
       width = canvas.clientWidth
@@ -84,7 +87,7 @@ export function AmbientLayer() {
 
       // Keep existing particles (scaled to the new box) so mobile address-bar
       // resizes don't make the constellation jump to new positions.
-      const desired = width < 700 ? 24 : 44
+      const desired = width < 700 ? 18 : 44
       if (particles.length === 0 || particles.length !== desired || prevWidth === 0 || prevHeight === 0) {
         seed(desired)
       } else if (width !== prevWidth || height !== prevHeight) {
